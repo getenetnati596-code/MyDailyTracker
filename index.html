@@ -7,9 +7,9 @@
 <meta name="claude:search" content="A personal productivity tracker. Add daily and weekly to-do lists, see how much of each day you finished, keep a short daily note, and write short, medium and long term goals with target dates. Dark blue and midnight blue design set in Inter, with a moon and sun switch for light and dark mode and a gradient grid background. Sign in with an email account to sync across devices. Similar to a habit tracker or planner app.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
 <style>
-:root{--bg:#0a1128;--card:#101c3f;--ink:#e6ecfa;--mute:#8c9bc4;--line:#1e2f63;--acc:#4d8dff;--accsoft:#1a2b5c;--on:#06102b;--pat:#0a1128;--pat-line:rgba(255,255,255,.16);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#0a1128;--card:#101c3f;--ink:#e6ecfa;--mute:#8c9bc4;--line:#1e2f63;--acc:#4d8dff;--accsoft:#1a2b5c;--on:#06102b;--pat:#0a1128;--warn:#ff7b6b;--soon:#f0b44c;--pat-line:rgba(255,255,255,.16);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
-:root[data-theme="light"]{--bg:#eef2f9;--card:#fff;--ink:#17233a;--mute:#5a6a85;--line:#dbe3ea;--acc:#2b63d9;--accsoft:#dbe6fb;--on:#fff;--pat:#fff;--pat-line:#ccc;color-scheme:light}
+:root[data-theme="light"]{--bg:#eef2f9;--card:#fff;--ink:#17233a;--mute:#5a6a85;--line:#dbe3ea;--acc:#2b63d9;--accsoft:#dbe6fb;--on:#fff;--pat:#fff;--warn:#c0392b;--soon:#b86e00;--pat-line:#ccc;color-scheme:light}
 /* From Uiverse.io by kencode7 - https://uiverse.io/kencode7/perfect-puma-86
 MIT License, Copyright (c) kencode7 (Kenneth Nwobi) */
 .bg-pattern{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(to bottom,var(--pat) 0%,var(--pat) 40%,transparent 100%),linear-gradient(to right,#0ed2da,#5f29c7)}
@@ -111,6 +111,19 @@ MIT License, Copyright (c) Smit-Prajapati (Smit Prajapati) */
 .auth-msg{min-height:1.3em;margin:0;text-align:center;font-size:13px;color:#c0392b}
 .auth-msg.ok{color:#1b7f4b}
 .auth-switch{display:block;margin:6px auto 0;color:#09f}
+
+li.goal{display:block}
+.gmain{width:100%}
+.grow{display:flex;align-items:center;gap:10px}
+.gdone>.gmain>.grow .tx{color:var(--mute);text-decoration:line-through}
+.gmeta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 0 32px;flex-wrap:wrap}
+.gact{display:flex;gap:8px;margin-top:6px}
+.track.sm{height:8px;margin:6px 0 4px 32px}
+.steps{margin:4px 0 0 32px}
+.dt.over{color:var(--warn);font-weight:700}
+.dt.soon{color:var(--soon);font-weight:700}
+.gdonewrap{margin-top:12px}
+.gdonewrap summary{color:var(--mute);cursor:pointer}
 </style>
 </head>
 <body class="booting">
@@ -229,15 +242,48 @@ function viewWeek(){
   ];
 }
 
+const openG=new Set(),openDone=new Set();let editG=null;
+const dleft=by=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(by+'T00:00')-t)/864e5);};
+const fmtBy=by=>new Date(by+'T00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+function dueTag(g){
+  if(!g.by)return null;
+  if(g.d)return h('span',{class:'dt'},'By '+fmtBy(g.by));
+  const n=dleft(g.by);
+  const t=n<0?'Overdue by '+(-n)+(n===-1?' day':' days'):n===0?'Due today':n+(n===1?' day left':' days left');
+  return h('span',{class:'dt'+(n<0?' over':n<=3?' soon':''),title:fmtBy(g.by)},t+' \u00b7 '+fmtBy(g.by));
+}
+function goalItem(arr,g){
+  g.steps=g.steps||[];
+  const n=g.steps.length,c=g.steps.filter(x=>x.d).length,p=n?Math.round(c/n*100):0,open=openG.has(g.id);
+  if(editG===g.id){
+    const ti=h('input',{type:'text',value:g.t,maxLength:200,'aria-label':'Goal text'}),di=h('input',{type:'date',value:g.by||'','aria-label':'Target date'});
+    const ok=()=>{const v=ti.value.trim();if(!v)return;g.t=v;g.by=di.value;editG=null;save();render();};
+    ti.addEventListener('keydown',e=>{if(e.key==='Enter')ok();});
+    return h('li',{class:'goal'},h('div',{class:'gmain'},h('div',{class:'row',style:'flex-wrap:wrap;margin:0'},ti,di),h('div',{class:'gact'},h('button',{class:'linkbtn',onclick:ok},'Save'),h('button',{class:'linkbtn',onclick:()=>{editG=null;render();}},'Cancel'))));
+  }
+  return h('li',{class:'goal'+(g.d?' gdone':'')},h('div',{class:'gmain'},
+    h('div',{class:'grow'},
+      h('label',{class:'cir-check'},h('input',{type:'checkbox',checked:!!g.d,'aria-label':'Done: '+g.t,onchange:e=>{g.d=e.target.checked;save();render();}}),h('span',{class:'cir-check__box'})),
+      h('span',{class:'tx'},g.t),
+      h('button',{class:'x','aria-label':'Edit goal',onclick:()=>{editG=g.id;render();}},'\u270e'),
+      h('button',{class:'x','aria-label':'Delete goal',onclick:()=>{arr.splice(arr.indexOf(g),1);save();render();}},'\u00d7')),
+    h('div',{class:'gmeta'},dueTag(g),h('button',{class:'linkbtn',onclick:()=>{open?openG.delete(g.id):openG.add(g.id);render();}},(open?'\u25be ':'\u25b8 ')+'Steps'+(n?' '+c+'/'+n:''))),
+    n?h('div',{class:'track sm'},h('div',{class:'fill',style:'width:'+p+'%'})):null,
+    open?h('div',{class:'steps'},addRow('s-'+g.id,'Add a step',v=>g.steps.push({id:uid(),t:v,d:false})),itemList(g.steps,'No steps yet.')):null));
+}
 function viewGoals(){
   const secs=[['short','Short term','Days to a few months'],['mid','Medium term','Up to a year'],['long','Long term','A year or more']];
   return [
     h('h1',{},'Goals'),
     h('p',{class:'sub'},'Write what you want. Add a date if you have one.'),
-    secs.map(([key,title,desc])=>h('div',{class:'card'},
-      h('h2',{},title),h('div',{class:'meta'},desc),
-      addRow('g-'+key,'Add a '+title.toLowerCase()+' goal',(v,by)=>S.goals[key].push({id:uid(),t:v,d:false,by:by}),true),
-      itemList(S.goals[key],'No goals here yet.')))
+    secs.map(([key,title,desc])=>{
+      const all=S.goals[key],act=all.filter(g=>!g.d).sort((a,b)=>(a.by||'9999')<(b.by||'9999')?-1:1),done=all.filter(g=>g.d);
+      return h('div',{class:'card'},
+        h('h2',{},title),h('div',{class:'meta'},desc+(all.length?' \u00b7 '+done.length+' of '+all.length+' done':'')),
+        addRow('g-'+key,'Add a '+title.toLowerCase()+' goal',(v,by)=>all.push({id:uid(),t:v,d:false,by:by,steps:[]}),true),
+        act.length?h('ul',{},act.map(g=>goalItem(all,g))):h('p',{class:'empty'},'No open goals here.'),
+        done.length?h('details',{class:'gdonewrap',open:openDone.has(key),ontoggle:e=>{e.target.open?openDone.add(key):openDone.delete(key);}},h('summary',{},'Completed ('+done.length+')'),h('ul',{},done.map(g=>goalItem(all,g)))):null);
+    })
   ];
 }
 render();
