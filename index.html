@@ -175,7 +175,7 @@ function h(t,a,...c){const e=document.createElement(t);for(const k in a||{}){if(
 let tab='today',refocus=null;
 function render(){
   const v={today:viewToday,week:viewWeek,goals:viewGoals}[tab]();
-  document.getElementById('main').replaceChildren(...v);
+  document.getElementById('main').replaceChildren(...v.flat());
   document.querySelectorAll('.cir-tabs__r').forEach(r=>{r.checked=r.value===tab;});
   if(refocus){const e=document.querySelector('[data-add="'+refocus+'"]');if(e)e.focus();refocus=null;}
 }
