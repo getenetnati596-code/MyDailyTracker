@@ -10,8 +10,8 @@ h2{font-size:1.05rem;font-weight:500;margin:0 0 2px}
 .sub,.mute,.meta{color:var(--mute)}.sub{margin:0 0 6px}.meta{font-size:.85rem}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.booting #app,.booting .auth-card,.signed-out #app{display:none}
-.auth-card{display:none}.signed-out:not(.booting) .auth-card{display:block}
+.booting #app,.booting .auth-card,.booting .vcard,.signed-out #app,.unverified #app{display:none}
+.auth-card,.vcard{display:none}.signed-out:not(.booting) .auth-card,.unverified:not(.booting) .vcard{display:block}
 
 /* top bar + navigation */
 .top{display:flex;align-items:center;gap:22px;max-width:1180px;margin:0 auto;padding:18px 20px}
@@ -107,7 +107,7 @@ li.goal{display:block}.gmain{width:100%}.grow{display:flex;align-items:center;ga
 /* sign in (form adapted from the Uiverse design, restyled dark) */
 /* From Uiverse.io by Smit-Prajapati - https://uiverse.io/Smit-Prajapati/swift-liger-76
 MIT License, Copyright (c) Smit-Prajapati (Smit Prajapati) */
-.auth-card{max-width:390px;margin:9vh auto 0;padding:28px 34px;border-radius:36px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));backdrop-filter:blur(18px);box-shadow:0 30px 60px -30px rgba(216,176,106,.35)}
+.auth-card,.vcard{max-width:390px;margin:9vh auto 0;padding:28px 34px;border-radius:36px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));backdrop-filter:blur(18px);box-shadow:0 30px 60px -30px rgba(216,176,106,.35)}
 .big-brand{justify-content:center;margin-bottom:8px}
 .auth-heading{text-align:center;font-weight:500;font-size:1.7rem;letter-spacing:-.02em}
 .auth-tag{text-align:center;color:var(--mute);font-size:.82rem;margin:6px 0 0}
@@ -120,3 +120,5 @@ MIT License, Copyright (c) Smit-Prajapati (Smit Prajapati) */
 .auth-msg{min-height:1.3em;margin:0;text-align:center;font-size:.85rem;color:var(--red)}.auth-msg.ok{color:var(--green)}
 .auth-switch{display:block;margin:6px auto 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.vstack{display:grid;gap:6px;margin-top:14px;justify-items:center}.vstack .auth-submit{margin:6px 0}

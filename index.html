@@ -15,12 +15,23 @@
   <p class="auth-tag">Plan with Purpose. Execute with Discipline. Progress with Consistency.</p>
   <form class="auth-form" id="authForm">
     <input required class="auth-input" type="email" id="email" autocomplete="email" placeholder="E-mail">
-    <input required class="auth-input" type="password" id="password" autocomplete="current-password" minlength="6" placeholder="Password">
+    <input required class="auth-input" type="password" id="password" autocomplete="current-password" placeholder="Password">
     <span class="auth-forgot"><a href="#" id="forgot">Forgot Password ?</a></span>
     <input class="auth-submit" type="submit" id="authSubmit" value="Sign In">
   </form>
   <p class="auth-msg" id="authMsg" role="alert"></p>
   <button type="button" class="linkbtn auth-switch" id="authSwitch">Create an account</button>
+</div>
+
+<div class="vcard" id="verify">
+  <div class="auth-heading">Verify your email</div>
+  <p class="auth-tag" id="verifyText">We sent you a link. Click it, then press the button below.</p>
+  <div class="vstack">
+    <button class="auth-submit" id="vDone" type="button">I’ve verified, continue</button>
+    <button class="linkbtn" id="vResend" type="button">Resend email</button>
+    <button class="linkbtn" id="vOut" type="button">Log out</button>
+  </div>
+  <p class="auth-msg" id="vMsg" role="alert"></p>
 </div>
 
 <div id="app">
