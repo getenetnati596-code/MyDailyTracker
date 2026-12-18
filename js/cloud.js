@@ -15,7 +15,7 @@ const firebaseConfig={
 const $=id=>document.getElementById(id),body=document.body;
 const msg=(t,ok)=>{const m=$('authMsg');m.textContent=t;m.className='auth-msg'+(ok?' ok':'');};
 const say=t=>{$('sync').textContent=t;};
-const nice=c=>({'auth/invalid-credential':'Wrong email or password.','auth/user-not-found':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/weak-password':'Password must be at least 6 characters.','auth/invalid-email':'That email does not look right.','auth/too-many-requests':'Too many tries. Wait a few minutes.','auth/network-request-failed':'No internet connection.'}[c]||'Something went wrong. Try again.');
+const nice=c=>({'auth/invalid-credential':'Wrong email or password.','auth/user-not-found':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/email-already-in-use':'Could not create this account. If you already have one, sign in or use Forgot password.','auth/weak-password':'Password must be at least 6 characters.','auth/invalid-email':'That email does not look right.','auth/too-many-requests':'Too many tries. Wait a few minutes.','auth/network-request-failed':'No internet connection.'}[c]||'Something went wrong. Try again.');
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 let uid=null,ru={},ready=false,busy=false,again=false,tm=null,mode='in',lastSend=0;
@@ -78,7 +78,9 @@ $('authForm').addEventListener('submit',async e=>{
 $('forgot').addEventListener('click',async e=>{
   e.preventDefault();const em=$('email').value.trim();
   if(!em){msg('Type your email first.');return;}
-  try{await sendPasswordResetEmail(auth,em);msg('Reset link sent. Check your email.',true);}catch(err){msg(nice(err.code));}
+  try{await sendPasswordResetEmail(auth,em);}
+  catch(err){if(['auth/network-request-failed','auth/too-many-requests','auth/invalid-email'].includes(err.code)){msg(nice(err.code));return;}}
+  msg('If that email has an account, a reset link is on its way.',true); /* same answer whether or not the account exists */
 });
 $('authSwitch').addEventListener('click',()=>{
   mode=mode==='in'?'up':'in';const up=mode==='up';
